@@ -2,88 +2,153 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>地牢六影：复古肉鸽 Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>地牢六影：横屏全屏肉鸽</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <main class="shell">
-    <section class="hero">
-      <div>
-        <p class="eyebrow">Retro Roguelike Demo</p>
-        <h1>地牢六影</h1>
-        <p class="summary">十个职业、主动技能、职业闪避/格挡、114 件装备、10 个差异化 Boss、精灵图角色、本地最高分与解锁记录。纯前端实现，打开页面即可游玩。</p>
-      </div>
-      <div class="controls">
-        <span>移动：WASD / 方向键</span>
-        <span>攻击：空格 / 鼠标左键</span>
-        <span>技能：E</span>
-        <span>闪避 / 格挡：Shift</span>
-        <span>暂停：P</span>
-      </div>
-    </section>
+  <main class="stage" id="stage">
+    <section class="game-frame" id="gameFrame" aria-label="地牢六影游戏">
+      <canvas id="game" width="1280" height="640" aria-label="地牢六影游戏画面"></canvas>
 
-    <section class="game-layout">
-      <aside class="panel left-panel">
-        <h2>选择角色</h2>
-        <div id="heroList" class="hero-list"></div>
-        <button id="startBtn" class="primary">开始闯关</button>
-        <button id="restartBtn">重新开始</button>
-      </aside>
-
-      <section class="stage-wrap">
-        <canvas id="game" width="960" height="640" aria-label="地牢六影游戏画面"></canvas>
-        <div id="overlay" class="overlay">
-          <div class="modal">
-            <h2 id="overlayTitle">地牢六影</h2>
-            <p id="overlayText">选择角色后开始闯关。每清空一关会获得升级，越往后敌人越强。</p>
-            <button id="overlayBtn" class="primary">开始游戏</button>
-          </div>
+      <!-- 叠加 HUD -->
+      <div class="hud" id="hud">
+        <div class="hud-left">
+          <div class="hud-hero" id="hudHero">铁剑骑士</div>
+          <div class="hud-bar hp"><div class="hud-bar-fill" id="hudHpFill"></div><span id="hudHpText">130 / 130</span></div>
+          <div class="hud-bar xp"><div class="hud-bar-fill" id="hudXpFill"></div></div>
         </div>
-        <div class="touch-controls" aria-label="移动端触控按钮">
-          <div class="touch-pad">
-            <button class="touch-btn touch-up" data-touch-key="KeyW" aria-label="向上">▲</button>
-            <button class="touch-btn touch-left" data-touch-key="KeyA" aria-label="向左">◀</button>
-            <button class="touch-btn touch-down" data-touch-key="KeyS" aria-label="向下">▼</button>
-            <button class="touch-btn touch-right" data-touch-key="KeyD" aria-label="向右">▶</button>
-          </div>
-          <div class="touch-actions">
-            <button class="touch-btn action attack" data-touch-action="attack">攻</button>
-            <button class="touch-btn action skill" data-touch-action="skill">技</button>
-            <button class="touch-btn action guard" data-touch-action="guard">闪/挡</button>
-          </div>
+        <div class="hud-center" id="hudCenter">第1章 影雾森林 · 1/5 · 普通战斗 · 得分 0</div>
+        <div class="hud-right">
+          <div class="hud-skill" id="hudSkill">技能可用</div>
+          <button class="icon-btn" id="pauseBtn" type="button" aria-label="暂停 / 继续" title="暂停 (P)">❚❚</button>
+          <button class="icon-btn" id="bagBtn" type="button" aria-label="状态与装备" title="状态与装备">🎒</button>
+          <button class="icon-btn" id="settingsBtn" type="button" aria-label="设置" title="设置">⚙️</button>
+          <button class="icon-btn" id="fullscreenBtn" type="button" aria-label="全屏" title="全屏 (F)">⛶</button>
+        </div>
+      </div>
+
+      <div class="controls-hint" aria-hidden="true">WASD 移动 · 鼠标瞄准/左键攻击 · Q/滚轮 切换武器 · G 拾取/事件互动 · E 技能 · Shift 闪避/格挡 · 清房后走门选下一房 · P 暂停 · F 全屏 · M 静音</div>
+
+      <!-- 双武器槽 HUD -->
+      <div class="weapon-hud" id="weaponHud" aria-label="武器槽">
+        <div class="weapon-slot active" id="weaponSlot0"></div>
+        <div class="weapon-slot empty" id="weaponSlot1"></div>
+        <div class="weapon-switch-hint">Q 切换</div>
+      </div>
+
+      <!-- 拾取提示 / 掉落横幅 / 轻提示 -->
+      <button class="pickup-prompt hidden" id="pickupPrompt" type="button"></button>
+      <div class="loot-banner hidden" id="lootBanner">
+        <span id="lootBannerText">武器掉落！走近按 G 拾取</span>
+        <button id="lootContinueBtn" class="primary" type="button">继续结算 ➜</button>
+      </div>
+      <div class="toast hidden" id="toast" role="status"></div>
+
+      <!-- 移动端触控：摇杆 + 按键，位置可在设置里自由拖拽 -->
+      <div class="touch-controls" id="touchControls" aria-label="移动端触控">
+        <div class="joystick-zone" id="joystickZone" data-control="joystick" data-label="摇杆" aria-label="虚拟摇杆">
+          <div class="joystick-base" id="joystickBase"><div class="joystick-knob" id="joystickKnob"></div></div>
+        </div>
+        <button class="touch-btn action skill" type="button" data-touch-action="skill" data-control="skill" data-label="技能" aria-label="技能">技</button>
+        <button class="touch-btn action guard" type="button" data-touch-action="guard" data-control="guard" data-label="闪避" aria-label="闪避或格挡">闪</button>
+        <button class="touch-btn action attack" type="button" data-touch-action="attack" data-control="attack" data-label="攻击" aria-label="攻击">攻</button>
+        <button class="touch-btn action switch" type="button" data-touch-action="switch" data-control="switch" data-label="换武器" aria-label="切换武器">换</button>
+        <button class="touch-btn action pickup" type="button" data-touch-action="pickup" data-control="pickup" data-label="拾取/互动" aria-label="拾取武器或事件互动">拾</button>
+      </div>
+
+      <!-- 设置 / 自定义触控布局 -->
+      <section class="settings-panel hidden" id="settingsPanel" aria-label="设置">
+        <div class="sheet-head">
+          <h2>⚙️ 设置</h2>
+          <span class="settings-note" id="settingsNote">调整后点「保存」生效，点「取消」不保存</span>
+        </div>
+        <div class="settings-body">
+          <button id="editLayoutBtn" class="primary" type="button">✋ 自定义触控布局（拖拽控件）</button>
+          <label class="settings-row">按钮大小
+            <input id="touchSizeRange" type="range" min="75" max="135" step="5" value="100" />
+            <span id="touchSizeValue">100%</span>
+          </label>
+          <label class="settings-row">按钮透明度
+            <input id="touchOpacityRange" type="range" min="35" max="100" step="5" value="88" />
+            <span id="touchOpacityValue">88%</span>
+          </label>
+        </div>
+        <p class="settings-edit-hint hidden" id="settingsEditHint">拖动摇杆 / 攻击 / 技能 / 闪避 / 换武器 / 拾取互动到顺手的位置，拖完点「保存」；点「取消」恢复到保存前的布局。</p>
+        <div class="settings-actions">
+          <button id="resetLayoutBtn" type="button">恢复默认布局</button>
+          <button id="cancelSettingsBtn" type="button">取消</button>
+          <button id="saveSettingsBtn" class="primary" type="button">保存</button>
         </div>
       </section>
 
-      <aside class="panel">
-        <h2>状态</h2>
+      <!-- 状态 / 装备侧栏 -->
+      <aside class="side-panel hidden" id="sidePanel" aria-label="状态与装备">
+        <div class="sheet-head">
+          <h2>状态与装备</h2>
+          <button class="icon-btn" id="sideCloseBtn" type="button" aria-label="关闭">✕</button>
+        </div>
         <div id="stats" class="stats"></div>
-        <h2>升级选项</h2>
-        <div id="upgradeList" class="upgrade-list"></div>
-        <h2>房间选择</h2>
-        <div id="roomList" class="upgrade-list"></div>
-        <h2>装备与被动</h2>
-        <div id="itemList" class="upgrade-list"></div>
-        <h2>玩法设计</h2>
-        <p class="small">每关清理所有怪物后选择升级与下一房间。普通、精英、事件、宝藏和 Boss 房会带来不同风险与奖励。</p>
+        <h3>已选天赋</h3>
+        <div id="talentList" class="upgrade-list"></div>
+        <h3>已获得装备</h3>
+        <div id="inventoryList" class="upgrade-list"></div>
+        <button id="restartBtn" type="button">重新开始本局</button>
+        <p class="small">十个职业、主动技能、职业闪避/格挡、30 把可切换武器、27 个流派天赋、114 件装备、10 个 Boss、6 种分工小怪、15 个局内房间事件（纯局内，无局外成长）。击杀得经验，升级天赋三选一。战斗房锁门分波刷怪，清房结算后门打开，走门选下一房间。清房/宝藏/精英/Boss 会掉武器，走近按 G（或点「拾」）拾取，Q 切换双武器槽。事件房走近物件按 G（或点「互」）互动，可拒绝离开。</p>
       </aside>
+
+      <!-- 升级 / 房间 / 装备选择叠加层 -->
+      <section class="choice-panel hidden" id="choicePanel" aria-label="选择">
+        <h2 id="choiceTitle">做出选择</h2>
+        <div class="choice-section hidden" id="eventSection">
+          <p class="event-desc" id="eventDesc"></p>
+          <div id="eventList" class="choice-grid event-grid"></div>
+        </div>
+        <div class="choice-section" id="upgradeSection">
+          <h3>天赋三选一（升级）</h3>
+          <div id="upgradeList" class="choice-grid"></div>
+        </div>
+        <div class="choice-section" id="itemSection">
+          <h3>装备选择（可选）</h3>
+          <div id="itemList" class="choice-grid"></div>
+        </div>
+        <div class="choice-section" id="roomSection">
+          <h3>下一房间</h3>
+          <div id="roomList" class="choice-grid"></div>
+        </div>
+      </section>
+
+      <!-- 主菜单 / 结算弹窗 -->
+      <div id="overlay" class="overlay">
+        <div class="modal">
+          <p class="eyebrow">Retro Roguelike</p>
+          <h1 id="overlayTitle">地牢六影</h1>
+          <p id="overlayText">选择角色后开始闯关。一局 3 章共 15 房，每章末尾迎战 Boss；击杀得经验，升级时天赋三选一叠流派，打完第 3 章 Boss 即可通关。</p>
+          <div id="heroSection">
+            <div id="heroList" class="hero-list"></div>
+          </div>
+          <div class="modal-actions">
+            <button id="overlayBtn" class="primary" type="button">开始游戏</button>
+            <button id="menuBtn" class="hidden" type="button">返回主菜单</button>
+            <button id="startBtn" type="button">开始闯关</button>
+            <button id="menuFullscreenBtn" type="button">⛶ 全屏横屏</button>
+            <button id="menuSettingsBtn" type="button">⚙️ 设置</button>
+          </div>
+          <p class="small menu-hint">桌面：WASD 移动 · 鼠标攻击 · Q 切换武器 · G 拾取/互动 · E 技能 · Shift 闪避/格挡　|　手机：横屏游玩，左摇杆移动，右按键攻击/换武器</p>
+        </div>
+      </div>
     </section>
 
-    <section class="docs">
-      <article>
-        <h2>核心代码结构</h2>
-        <ul>
-          <li><code>game.js</code>：主循环、输入、实体、战斗、升级、房间分支、随机事件、装备掉落、Boss 与本地存储。</li>
-          <li><code>assets/hero-sprites.svg</code>：十个职业的精灵图资源。</li>
-          <li><code>style.css</code>：复古像素风界面、面板、按钮与游戏容器样式。</li>
-          <li><code>README.md</code>：玩法设计、角色设定、素材方案与扩展建议。</li>
-        </ul>
-      </article>
-      <article>
-        <h2>基础素材方案</h2>
-        <p>Demo 使用精灵图绘制职业角色，并用 Canvas 绘制 Boss、弹幕、地面范围技、冲刺轨迹、掉落光效和战斗特效。</p>
-      </article>
-    </section>
+    <!-- 竖屏旋转提示 -->
+    <div class="rotate-prompt" id="rotatePrompt" role="alertdialog" aria-label="请旋转手机横屏游玩">
+      <div class="rotate-phone" aria-hidden="true"><div class="rotate-screen">🎮</div></div>
+      <h2>请旋转手机，横屏游玩</h2>
+      <p>《地牢六影》是横屏全屏玩法，竖屏下画面会被压缩。把手机横过来，就能铺满屏幕战斗了。</p>
+      <button id="rotateFullscreenBtn" class="primary" type="button">尝试全屏并锁定横屏</button>
+    </div>
   </main>
   <script src="./game.js"></script>
 </body>

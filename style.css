@@ -1,423 +1,654 @@
 :root {
   color-scheme: dark;
-  --bg: #12101a;
-  --panel: #221b2d;
-  --panel-2: #30243e;
   --ink: #f7e7b6;
   --muted: #c0a985;
   --gold: #f3c969;
-  --red: #e55b5b;
-  --green: #6fd68a;
-  --blue: #6fb7ff;
-  --violet: #b878ff;
   --border: #5a3f35;
+  --panel: rgba(34, 27, 45, 0.94);
+  --panel-2: rgba(48, 36, 62, 0.92);
   font-family: "Courier New", Consolas, monospace;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-body {
+html, body {
   margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #07050c;
   color: var(--ink);
-  background:
-    radial-gradient(circle at top, rgba(112, 72, 136, 0.28), transparent 34rem),
-    linear-gradient(135deg, #15111f 0%, #0b0910 100%);
-  image-rendering: pixelated;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {
-  width: 100%;
-  padding: 0.85rem 1rem;
+  padding: 0.7rem 1rem;
   border: 3px solid var(--border);
   color: var(--ink);
   background: #2c2238;
-  box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.28), inset 4px 4px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: inset -4px -4px 0 rgba(0,0,0,.28), inset 4px 4px 0 rgba(255,255,255,.06);
   font: 700 0.95rem "Courier New", monospace;
   cursor: pointer;
+  touch-action: manipulation;
 }
+button:hover, .hero-card.active { border-color: var(--gold); color: #fff5c8; }
+button.primary { background: #684328; color: #ffe7a8; }
+.hidden { display: none !important; }
 
-button:hover,
-.hero-card.active {
-  border-color: var(--gold);
-  color: #fff5c8;
-  transform: translateY(-1px);
-}
-
-button.primary {
-  background: #684328;
-  color: #ffe7a8;
-}
-
-.shell {
-  width: min(1440px, 100%);
-  margin: 0 auto;
-  padding: 1.25rem;
-}
-
-.hero {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-bottom: 1rem;
-  padding: 1.25rem;
-  border: 4px solid var(--border);
-  background: linear-gradient(180deg, rgba(49, 37, 63, 0.94), rgba(27, 21, 37, 0.94));
-  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.22);
-}
-
-.eyebrow {
-  margin: 0 0 0.35rem;
-  color: var(--gold);
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-}
-
-h1,
-h2,
-p {
-  margin-top: 0;
-}
-
-h1 {
-  margin-bottom: 0.45rem;
-  font-size: clamp(2rem, 5vw, 4rem);
-  text-shadow: 4px 4px 0 #000;
-}
-
-h2 {
-  margin-bottom: 0.75rem;
-  font-size: 1.1rem;
-  color: var(--gold);
-}
-
-.summary {
-  max-width: 48rem;
-  margin-bottom: 0;
-  color: var(--muted);
-  line-height: 1.65;
-}
-
-.controls {
+/* ---------- 横屏全屏舞台 ---------- */
+.stage {
+  position: fixed;
+  inset: 0;
   display: grid;
-  gap: 0.45rem;
-  min-width: 15rem;
-  color: #ffdf8d;
-  font-size: 0.92rem;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(112,72,136,.35), transparent 60vmax),
+    linear-gradient(135deg, #15111f, #07050c);
 }
-
-.game-layout {
-  display: grid;
-  grid-template-columns: 260px minmax(320px, 1fr) 280px;
-  gap: 1rem;
-  align-items: start;
-}
-
-.panel,
-.docs article {
-  border: 4px solid var(--border);
-  background: rgba(34, 27, 45, 0.96);
-  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.24);
-}
-
-.panel {
-  padding: 1rem;
-}
-
-.hero-list,
-.upgrade-list,
-.stats {
-  display: grid;
-  gap: 0.65rem;
-  margin-bottom: 1rem;
-}
-
-.hero-card,
-.upgrade-card,
-.room-card,
-.item-card,
-.stat-card {
-  padding: 0.7rem;
-  border: 3px solid #473446;
-  background: var(--panel-2);
-  line-height: 1.45;
-}
-
-.hero-card {
-  cursor: pointer;
-}
-
-.hero-card.locked {
-  opacity: 0.48;
-  filter: grayscale(0.8);
-  cursor: not-allowed;
-}
-
-.hero-card strong,
-.upgrade-card strong,
-.room-card strong,
-.item-card strong {
-  display: block;
-  margin-bottom: 0.2rem;
-  color: #fff0ba;
-}
-
-.hero-card span,
-.upgrade-card span,
-.room-card span,
-.item-card span,
-.small {
-  color: var(--muted);
-  font-size: 0.86rem;
-}
-
-.room-card.boss {
-  border-color: #e55b5b;
-  background: #3a1d2c;
-}
-
-.item-card.rare {
-  border-color: #b878ff;
-}
-
-.item-card.legendary {
-  border-color: #f3c969;
-  background: #3c2d1d;
-}
-
-.item-card.set {
-  border-color: #6fb7ff;
-  background: #1b3040;
-}
-
-.item-card.cursed {
-  border-color: #ff4f6d;
-  background: #3a1422;
-}
-
-.item-card.exclusive {
-  border-color: #fff0a8;
-  background: #332c45;
-}
-
-.item-card.mythic {
-  border-color: #ffffff;
-  background: linear-gradient(135deg, #2a123d, #3c2d1d, #143f4a);
-}
-
-.stage-wrap {
+/* 画布 1280x640 = 2:1 宽屏竞技场，等比铺满视口，letterbox 不裁切 */
+.game-frame {
   position: relative;
-  min-width: 0;
+  width: min(100vw, calc(100vh * 2));
+  width: min(100vw, calc(100dvh * 2));
+  height: min(100vh, calc(100vw / 2));
+  height: min(100dvh, calc(100vw / 2));
+  overflow: hidden;
+  background: #171323;
+  box-shadow: 0 0 0 2px #3a2a33, 0 18px 60px rgba(0,0,0,.65);
 }
-
 canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 2;
-  border: 5px solid #6c4b36;
-  background: #171323;
-  box-shadow: 0 12px 0 rgba(0, 0, 0, 0.32);
+  height: 100%;
   image-rendering: pixelated;
   touch-action: none;
 }
 
-.touch-controls {
+/* ---------- HUD 叠加 ---------- */
+.hud {
   position: absolute;
-  inset: auto 0 0;
-  display: none;
+  top: 0; left: 0; right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: end;
-  gap: 1rem;
-  padding: 0.8rem;
+  gap: .6rem;
+  padding: calc(.45rem + env(safe-area-inset-top)) calc(.6rem + env(safe-area-inset-right)) .45rem calc(.6rem + env(safe-area-inset-left));
   pointer-events: none;
-  z-index: 5;
+  background: linear-gradient(180deg, rgba(7,5,12,.72), transparent);
 }
-
-.touch-pad {
+.hud-left { min-width: min(240px, 34%); }
+.hud-hero {
+  font-weight: 900;
+  font-size: clamp(.8rem, 2.2vmin, 1.05rem);
+  color: #fff0ba;
+  text-shadow: 2px 2px 0 #000;
+  margin-bottom: .22rem;
+}
+.hud-bar {
   position: relative;
-  width: 9rem;
-  height: 9rem;
-  border-radius: 1.4rem;
-  background: rgba(12, 9, 16, 0.42);
-  border: 2px solid rgba(243, 201, 105, 0.35);
-  backdrop-filter: blur(4px);
-  pointer-events: auto;
+  height: clamp(12px, 2.6vmin, 18px);
+  border: 2px solid #6c4b36;
+  background: rgba(12,9,16,.85);
+  overflow: hidden;
 }
-
-.touch-actions {
-  display: grid;
-  grid-template-columns: 4.4rem 4.4rem;
-  grid-template-rows: 4.4rem 4.4rem;
-  gap: 0.65rem;
-  pointer-events: auto;
+.hud-bar.xp { height: clamp(6px, 1.4vmin, 9px); margin-top: 3px; }
+.hud-bar-fill { height: 100%; width: 100%; transition: width .15s linear; }
+#hudHpFill { background: linear-gradient(180deg, #9be7a8, #4caf68); }
+#hudXpFill { background: linear-gradient(180deg, #a8d8ff, #4a90d9); }
+.hud-bar span {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-size: clamp(.62rem, 1.8vmin, .8rem);
+  font-weight: 900; color: #fff; text-shadow: 1px 1px 0 #000;
 }
+.hud-center {
+  flex: 1;
+  text-align: center;
+  font-weight: 900;
+  font-size: clamp(.78rem, 2.4vmin, 1.1rem);
+  color: #ffe7a8;
+  text-shadow: 2px 2px 0 #000;
+  padding-top: .15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-right { display: flex; align-items: center; gap: .4rem; pointer-events: auto; }
+.hud-skill {
+  font-size: clamp(.68rem, 2vmin, .88rem);
+  font-weight: 700;
+  color: #dbeafe;
+  background: rgba(12,9,16,.66);
+  border: 2px solid rgba(111,183,255,.45);
+  border-radius: .5rem;
+  padding: .3rem .5rem;
+  white-space: nowrap;
+}
+.icon-btn {
+  width: clamp(36px, 7vmin, 46px);
+  height: clamp(36px, 7vmin, 46px);
+  padding: 0;
+  border-radius: .6rem;
+  border-width: 2px;
+  background: rgba(34,27,45,.78);
+  font-size: clamp(.95rem, 3vmin, 1.2rem);
+  line-height: 1;
+}
+.controls-hint {
+  position: absolute;
+  left: 50%; bottom: .45rem;
+  transform: translateX(-50%);
+  z-index: 9;
+  font-size: .78rem;
+  color: rgba(247,231,182,.75);
+  text-shadow: 1px 1px 0 #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+body.touch-ui .controls-hint { display: none; }
 
+/* ---------- 触控：摇杆 + 按键（位置可在设置里自由拖拽） ---------- */
+.touch-controls { display: none; --touch-scale: 1; --touch-opacity: .88; }
+body.touch-ui .touch-controls,
+body.settings-open .touch-controls,
+body.layout-editing .touch-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: block;
+  pointer-events: none;
+}
+body.layout-editing .touch-controls { z-index: 55; }
+/* 每个控件用 left/top 百分比（中心点）定位，适配不同横屏尺寸 */
+.joystick-zone {
+  position: absolute;
+  left: 10%; top: 78%;
+  width: clamp(150px, 44vmin, 240px);
+  height: clamp(150px, 44vmin, 240px);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 50%;
+}
+.joystick-base {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: calc(clamp(96px, 24vmin, 132px) * var(--touch-scale));
+  height: calc(clamp(96px, 24vmin, 132px) * var(--touch-scale));
+  border-radius: 50%;
+  border: 2px solid rgba(243,201,105,.5);
+  background: radial-gradient(circle, rgba(255,255,255,.07), rgba(12,9,16,.42));
+  backdrop-filter: blur(2px);
+  transform: translate(-50%, -50%);
+  opacity: var(--touch-opacity);
+  pointer-events: none;
+}
+.joystick-knob {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 46%; height: 46%;
+  border-radius: 50%;
+  border: 2px solid rgba(255,240,186,.85);
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.5), rgba(104,67,40,.88));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
 .touch-btn {
   position: absolute;
-  width: 3.4rem;
-  height: 3.4rem;
-  padding: 0;
-  border: 2px solid rgba(255, 240, 186, 0.72);
-  border-radius: 1rem;
-  background: rgba(34, 27, 45, 0.78);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid rgba(255,240,186,.72);
   color: #fff5c8;
-  box-shadow: 0 0 14px rgba(111, 183, 255, 0.18), inset 0 0 12px rgba(255, 255, 255, 0.08);
-  font: 900 1rem "Courier New", monospace;
+  font: 900 clamp(1rem, 4vmin, 1.35rem) "Courier New", monospace;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
+  pointer-events: auto;
+  opacity: var(--touch-opacity);
 }
-
-.touch-btn:active,
-.touch-btn.active {
-  border-color: #f3c969;
-  background: rgba(104, 67, 40, 0.9);
-  transform: scale(0.96);
+.touch-btn:active, .touch-btn.active { border-color: var(--gold); opacity: 1; transform: translate(-50%, -50%) scale(.94); }
+.touch-btn.attack {
+  left: 93%; top: 80%;
+  width: calc(clamp(76px, 20vmin, 104px) * var(--touch-scale));
+  height: calc(clamp(76px, 20vmin, 104px) * var(--touch-scale));
+  background: rgba(150,72,40,.82);
+  font-size: clamp(1.3rem, 5.5vmin, 1.8rem);
 }
-
-.touch-up {
-  top: 0.55rem;
-  left: 50%;
+.touch-btn.skill {
+  left: 85%; top: 56%;
+  width: calc(clamp(58px, 15vmin, 78px) * var(--touch-scale));
+  height: calc(clamp(58px, 15vmin, 78px) * var(--touch-scale));
+  background: rgba(82,44,128,.82);
+}
+.touch-btn.guard {
+  left: 81%; top: 84%;
+  width: calc(clamp(58px, 15vmin, 78px) * var(--touch-scale));
+  height: calc(clamp(58px, 15vmin, 78px) * var(--touch-scale));
+  background: rgba(38,75,95,.82);
+}
+/* 编辑模式：控件可拖拽，高亮 + 标签 */
+body.layout-editing [data-control] {
+  outline: 2px dashed var(--gold);
+  outline-offset: 3px;
+  cursor: grab;
+  opacity: 1;
+}
+body.layout-editing .joystick-zone { background: rgba(243,201,105,.08); }
+body.layout-editing [data-control]::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%; top: -1.55rem;
   transform: translateX(-50%);
+  padding: .08rem .45rem;
+  border-radius: .4rem;
+  background: rgba(7,5,12,.85);
+  color: #ffe7a8;
+  font-size: .78rem;
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
 }
+body.layout-editing [data-control].dragging {
+  cursor: grabbing;
+  outline-style: solid;
+  filter: brightness(1.35);
+  z-index: 5;
+}
+body.layout-editing .touch-btn.dragging { transform: translate(-50%, -50%) scale(1.08); }
 
-.touch-down {
-  bottom: 0.55rem;
-  left: 50%;
+/* ---------- 设置面板 ---------- */
+.settings-panel {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 60;
+  width: min(520px, 94%);
+  max-height: 94%;
+  overflow-y: auto;
+  padding: clamp(.7rem, 2.6vmin, 1.2rem);
+  border: 4px solid var(--gold);
+  background: rgba(24,18,36,.97);
+  box-shadow: 0 12px 40px rgba(0,0,0,.65);
+}
+.settings-panel h2 { margin: 0; color: var(--gold); font-size: clamp(1.05rem, 3.6vmin, 1.4rem); }
+.settings-note { color: var(--muted); font-size: .78rem; text-align: right; }
+.settings-body { display: grid; gap: .8rem; margin: .9rem 0; }
+.settings-row {
+  display: flex; align-items: center; gap: .7rem;
+  color: #ffe7a8; font-weight: 700; font-size: .92rem;
+}
+.settings-row input[type="range"] { flex: 1; accent-color: var(--gold); min-height: 32px; }
+.settings-row span { min-width: 3.2em; text-align: right; color: var(--muted); }
+.settings-edit-hint { margin: .4rem 0 .6rem; color: #ffe7a8; line-height: 1.5; font-size: .9rem; }
+.settings-actions { display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; }
+.settings-actions button { padding: .55rem .9rem; }
+/* 编辑时面板缩成顶部工具条，不挡拖拽 */
+.settings-panel.editing {
+  top: .5rem;
   transform: translateX(-50%);
+  width: min(820px, 97%);
+  padding: .5rem .8rem;
+  background: rgba(24,18,36,.86);
+  pointer-events: none; /* 工具条不挡拖到顶部的控件 */
 }
-
-.touch-left {
-  top: 50%;
-  left: 0.55rem;
-  transform: translateY(-50%);
+.settings-panel.editing button { pointer-events: auto; }
+.settings-panel.editing .settings-body,
+.settings-panel.editing .settings-note,
+.settings-panel.editing .sheet-head { display: none; }
+.settings-panel.editing {
+  display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
 }
+.settings-panel.editing .settings-edit-hint { margin: 0; flex: 1 1 260px; font-size: .84rem; }
+.settings-panel.editing .settings-actions { flex-wrap: nowrap; }
+.settings-panel.editing .settings-actions button { padding: .45rem .7rem; white-space: nowrap; }
 
-.touch-right {
-  top: 50%;
-  right: 0.55rem;
-  transform: translateY(-50%);
+/* ---------- 卡片通用 ---------- */
+.hero-card, .upgrade-card, .room-card, .item-card, .stat-card {
+  padding: .6rem .7rem;
+  border: 3px solid #473446;
+  background: var(--panel-2);
+  line-height: 1.4;
+  text-align: left;
+  width: 100%;
 }
-
-.touch-actions .touch-btn {
-  position: static;
-  width: 4.4rem;
-  height: 4.4rem;
-  border-radius: 50%;
+.hero-card { cursor: pointer; }
+.hero-card.locked { opacity: .48; filter: grayscale(.8); cursor: not-allowed; }
+.hero-card strong, .upgrade-card strong, .room-card strong, .item-card strong {
+  display: block; margin-bottom: .15rem; color: #fff0ba;
 }
-
-.touch-actions .attack {
-  grid-row: 1 / 3;
-  width: 5.2rem;
-  height: 5.2rem;
-  align-self: center;
-  background: rgba(104, 67, 40, 0.86);
-  font-size: 1.25rem;
+.hero-card span, .upgrade-card span, .room-card span, .item-card span, .small {
+  color: var(--muted); font-size: .84rem;
 }
+.room-card.boss { border-color: #e55b5b; background: #3a1d2c; }
+.item-card.rare { border-color: #b878ff; }
+.item-card.legendary { border-color: #f3c969; background: #3c2d1d; }
+.item-card.set { border-color: #6fb7ff; background: #1b3040; }
+.item-card.cursed { border-color: #ff4f6d; background: #3a1422; }
+.item-card.exclusive { border-color: #fff0a8; background: #332c45; }
+.item-card.mythic { border-color: #fff; background: linear-gradient(135deg,#2a123d,#3c2d1d,#143f4a); }
 
-.touch-actions .skill {
-  background: rgba(82, 44, 128, 0.82);
-}
-
-.touch-actions .guard {
-  background: rgba(38, 75, 95, 0.82);
-  font-size: 0.82rem;
-}
-
+/* ---------- 主菜单 / 结算 ---------- */
 .overlay {
   position: absolute;
-  inset: 5px;
+  inset: 0;
+  z-index: 50;
   display: grid;
   place-items: center;
-  padding: 1rem;
-  background: rgba(9, 7, 13, 0.72);
+  padding: .6rem;
+  background: rgba(9,7,13,.68);
+  backdrop-filter: blur(2px);
 }
+.modal {
+  width: min(960px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: clamp(.7rem, 2.6vmin, 1.4rem);
+  border: 4px solid var(--gold);
+  background: rgba(33,25,45,.97);
+  text-align: center;
+  box-shadow: 0 10px 0 rgba(0,0,0,.35);
+}
+.eyebrow {
+  margin: 0 0 .2rem; color: var(--gold);
+  text-transform: uppercase; letter-spacing: .22em; font-size: .78rem;
+}
+.modal h1 {
+  margin: 0 0 .3rem;
+  font-size: clamp(1.7rem, 6.5vmin, 3.2rem);
+  text-shadow: 4px 4px 0 #000;
+}
+.modal p { color: var(--muted); line-height: 1.55; margin: .3rem 0 .7rem; }
+#overlayText { white-space: pre-line; }
+.hero-list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .55rem;
+  margin: .4rem 0 .8rem;
+  text-align: left;
+}
+.modal-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: .6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-top: .5rem;
+  background: linear-gradient(180deg, transparent, rgba(33,25,45,.97) 35%);
+}
+.modal-actions button { min-width: min(200px, 42vw); font-size: 1.02rem; }
+.menu-hint { margin-bottom: 0; }
 
-.overlay.hidden {
+/* ---------- 选择叠加层 ---------- */
+.choice-panel {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 40;
+  width: min(920px, 96%);
+  max-height: 92%;
+  overflow-y: auto;
+  padding: clamp(.7rem, 2.6vmin, 1.3rem);
+  border: 4px solid var(--gold);
+  background: rgba(24,18,36,.95);
+  box-shadow: 0 12px 40px rgba(0,0,0,.6);
+}
+.choice-panel h2 { margin: 0 0 .5rem; color: var(--gold); text-align: center; font-size: clamp(1.1rem, 4vmin, 1.6rem); }
+.choice-section h3 { margin: .65rem 0 .4rem; color: #ffe7a8; font-size: .95rem; }
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .6rem;
+}
+.choice-grid button { min-height: 76px; }
+.choice-grid button:focus-visible, .modal-actions button:focus-visible { outline: 3px solid #6fb7ff; outline-offset: 2px; }
+
+/* ---------- 状态侧栏 ---------- */
+.side-panel {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  z-index: 30;
+  width: min(350px, 88%);
+  overflow-y: auto;
+  padding: .9rem;
+  border-left: 4px solid var(--border);
+  background: var(--panel);
+  box-shadow: -14px 0 34px rgba(0,0,0,.5);
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.side-panel h2 { margin: 0; color: var(--gold); font-size: 1.1rem; }
+.side-panel h3 { color: #ffe7a8; margin: .9rem 0 .45rem; }
+.stats, .upgrade-list { display: grid; gap: .55rem; margin-bottom: .8rem; }
+.side-panel > button { width: 100%; }
+
+/* ---------- 竖屏旋转提示 ---------- */
+.rotate-prompt {
   display: none;
 }
-
-.modal {
-  width: min(26rem, 100%);
-  padding: 1.25rem;
-  border: 4px solid var(--gold);
-  background: #21192d;
-  text-align: center;
-  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
-}
-
-.modal p {
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.docs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.docs article {
-  padding: 1rem;
-  line-height: 1.65;
-}
-
-code {
-  padding: 0.1rem 0.35rem;
-  color: #fff3bd;
-  background: #15101d;
-}
-
-@media (max-width: 1120px) {
-  .game-layout,
-  .docs {
-    grid-template-columns: 1fr;
-  }
-
-  .hero {
-    align-items: start;
-    flex-direction: column;
-  }
-
-  .left-panel {
-    order: -1;
-  }
-}
-
-@media (max-width: 760px), (pointer: coarse) {
-  body {
-    overscroll-behavior: none;
-  }
-
-  .shell {
-    padding: 0.6rem;
-  }
-
-  .hero,
-  .panel,
-  .docs article {
-    border-width: 3px;
-  }
-
-  .stage-wrap {
-    position: sticky;
-    top: 0.4rem;
-    z-index: 3;
-  }
-
-  canvas {
-    min-height: 58vh;
-    object-fit: cover;
-  }
-
-  .touch-controls {
+@media (orientation: portrait) and (max-width: 820px) {
+  .rotate-prompt {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 2rem 1.6rem;
+    text-align: center;
+    background:
+      radial-gradient(circle at 50% 32%, rgba(112,72,136,.45), transparent 55vmax),
+      linear-gradient(160deg, #1a1428, #07050c);
   }
-
-  .overlay {
-    z-index: 8;
+  .rotate-prompt h2 { margin: 0; color: #ffe7a8; font-size: 1.55rem; }
+  .rotate-prompt p { margin: 0; color: var(--muted); line-height: 1.7; max-width: 22rem; }
+  .rotate-phone {
+    width: 74px; height: 132px;
+    border: 4px solid var(--gold);
+    border-radius: 16px;
+    display: grid; place-items: center;
+    background: #171323;
+    animation: rotate-phone 1.8s ease-in-out infinite;
+  }
+  .rotate-screen { font-size: 2rem; }
+  @keyframes rotate-phone {
+    0%, 25% { transform: rotate(0deg); }
+    60%, 100% { transform: rotate(90deg); }
   }
 }
+
+/* ---------- 矮屏（手机横屏）紧凑化 ---------- */
+@media (max-height: 520px) {
+  .modal h1 { font-size: clamp(1.35rem, 7vmin, 2rem); }
+  .modal p { margin-bottom: .4rem; line-height: 1.4; }
+  .eyebrow, .menu-hint, .hero-card span { display: none; }
+  .hero-list { grid-template-columns: repeat(5, 1fr); gap: .4rem; margin-bottom: .5rem; }
+  .hero-card { padding: .42rem .5rem; font-size: .86rem; }
+  .modal-actions button { padding: .55rem .8rem; }
+  .choice-grid button { min-height: 58px; padding: .5rem .6rem; }
+  .choice-section h3 { margin-top: .45rem; }
+  .hud-center { font-size: .82rem; }
+  .hud-left { min-width: 27%; }
+  .hud-skill { display: none; }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  .hero-list { grid-template-columns: repeat(5, 1fr); }
+  .hud-skill { display: none; }
+}
+
+/* ---------- 武器系统：双槽 HUD / 拾取 / 掉落横幅 ---------- */
+.weapon-hud {
+  position: absolute;
+  left: 50%; bottom: 1.7rem;
+  transform: translateX(-50%);
+  z-index: 11;
+  display: flex; align-items: stretch; gap: .45rem;
+  pointer-events: none;
+}
+.weapon-slot {
+  min-width: clamp(104px, 24vmin, 168px);
+  padding: .32rem .55rem;
+  border: 2px solid rgba(192,169,133,.55);
+  border-radius: .55rem;
+  background: rgba(12,9,16,.72);
+  color: #e8dcc0;
+  font-size: clamp(.68rem, 2vmin, .85rem);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  opacity: .72;
+}
+.weapon-slot .w-name { display: block; font-weight: 900; white-space: nowrap; }
+.weapon-slot .w-sub { display: block; color: var(--muted); font-size: .86em; white-space: nowrap; }
+.weapon-slot.active { opacity: 1; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(243,201,105,.35), 0 4px 14px rgba(0,0,0,.5); transform: translateY(-3px); }
+.weapon-slot.empty { opacity: .45; border-style: dashed; }
+.weapon-slot.q-common { border-color: #c9c9c9; }
+.weapon-slot.q-rare { border-color: #6fb7ff; }
+.weapon-slot.q-epic { border-color: #b878ff; }
+.weapon-slot.q-legendary { border-color: #ffb14a; }
+.weapon-slot.active.q-common, .weapon-slot.active.q-rare, .weapon-slot.active.q-epic, .weapon-slot.active.q-legendary { border-color: var(--gold); }
+.weapon-switch-hint {
+  align-self: center;
+  color: rgba(247,231,182,.8);
+  font-size: .72rem; font-weight: 700;
+  text-shadow: 1px 1px 0 #000;
+  white-space: nowrap;
+}
+body.touch-ui .weapon-switch-hint { display: none; }
+body.touch-ui .weapon-hud { bottom: .55rem; }
+body.touch-ui .weapon-slot { min-width: clamp(88px, 26vmin, 140px); padding: .22rem .4rem; }
+
+.pickup-prompt {
+  position: absolute;
+  left: 50%; bottom: 6.2rem;
+  transform: translateX(-50%);
+  z-index: 25;
+  padding: .55rem 1rem;
+  border-radius: .7rem;
+  border-width: 2px;
+  background: rgba(24,18,36,.92);
+  font-size: clamp(.8rem, 2.6vmin, 1rem);
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0,0,0,.55);
+  animation: pickup-bob 1s ease-in-out infinite alternate;
+}
+@keyframes pickup-bob { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-4px); } }
+.loot-banner {
+  position: absolute;
+  left: 50%; top: 4.6rem;
+  transform: translateX(-50%);
+  z-index: 24;
+  display: flex; align-items: center; gap: .8rem;
+  padding: .5rem .6rem .5rem 1rem;
+  border: 2px solid var(--gold);
+  border-radius: .8rem;
+  background: rgba(24,18,36,.9);
+  color: #ffe7a8; font-weight: 900;
+  font-size: clamp(.8rem, 2.6vmin, 1rem);
+  white-space: nowrap;
+  box-shadow: 0 10px 28px rgba(0,0,0,.55);
+}
+.loot-banner button { padding: .45rem .8rem; border-radius: .55rem; border-width: 2px; }
+.toast {
+  position: absolute;
+  left: 50%; top: 18%;
+  transform: translateX(-50%);
+  z-index: 26;
+  padding: .5rem 1rem;
+  border-radius: .7rem;
+  border: 2px solid rgba(243,201,105,.75);
+  background: rgba(12,9,16,.88);
+  color: #fff0ba; font-weight: 900;
+  font-size: clamp(.85rem, 3vmin, 1.1rem);
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* 换武器 / 拾取触控按钮（纳入自定义布局） */
+.touch-btn.switch {
+  left: 74%; top: 58%;
+  width: calc(clamp(52px, 13.5vmin, 70px) * var(--touch-scale));
+  height: calc(clamp(52px, 13.5vmin, 70px) * var(--touch-scale));
+  background: rgba(104,67,40,.85);
+  font-size: clamp(.95rem, 4vmin, 1.25rem);
+}
+.touch-btn.pickup {
+  left: 66%; top: 84%;
+  width: calc(clamp(52px, 13.5vmin, 70px) * var(--touch-scale));
+  height: calc(clamp(52px, 13.5vmin, 70px) * var(--touch-scale));
+  background: rgba(46,110,64,.9);
+  font-size: clamp(.95rem, 4vmin, 1.25rem);
+  display: none;
+}
+body.near-weapon .touch-btn.pickup,
+body.layout-editing .touch-btn.pickup { display: block; }
+@media (max-height: 520px) {
+  .weapon-hud { bottom: .45rem; }
+  .pickup-prompt { bottom: 4.6rem; }
+  .loot-banner { top: 3.4rem; }
+}
+
+/* ---------- P2 天赋池 ---------- */
+.talent-card.rarity-common { background: #2c2238; }
+.talent-card.rarity-rare { background: linear-gradient(160deg, #1d2c44, #2c2238); box-shadow: 0 0 0 1px rgba(111,183,255,.35), inset -4px -4px 0 rgba(0,0,0,.28); }
+.talent-card.rarity-epic { background: linear-gradient(160deg, #3a2158, #2c2238); box-shadow: 0 0 14px rgba(184,120,255,.45), inset -4px -4px 0 rgba(0,0,0,.28); }
+.talent-card .talent-meta { display: block; font-weight: 900; margin: .15rem 0; }
+.talent-owned.rarity-rare { background: #1d2c44; }
+.talent-owned.rarity-epic { background: #33204d; }
+#talentList { display: grid; gap: .45rem; }
+
+/* ---------- 职业头像（程序化精灵） ---------- */
+.hero-card { display: flex; align-items: center; gap: .55rem; }
+.hero-portrait {
+  width: 56px; height: 56px; flex: 0 0 auto;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.55));
+  pointer-events: none;
+}
+.hero-card-text { min-width: 0; }
+@media (max-height: 520px) {
+  .hero-portrait { width: 40px; height: 40px; }
+  .hero-card { padding: .3rem .45rem; gap: .4rem; }
+}
+.hero-portrait { width: 68px; height: 68px; }
+.hero-card span { font-size: .78rem; }
+@media (max-height: 520px) { .hero-portrait { width: 46px; height: 46px; } }
+.hero-portrait { width: 60px; height: 60px; }
+.hero-card span { font-size: .75rem; line-height: 1.32; }
+@media (max-height: 520px) { .hero-portrait { width: 46px; height: 46px; } }
+
+
+/* ---------- 局内房间事件 ---------- */
+.event-desc {
+  margin: .2rem 0 .7rem;
+  color: #e8dcc0;
+  line-height: 1.55;
+  white-space: pre-line;
+  text-align: center;
+  font-size: clamp(.85rem, 2.8vmin, 1rem);
+}
+.event-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.event-grid button { min-height: 72px; text-align: left; }
+.event-grid button:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.6); }
+.event-option { background: linear-gradient(160deg, #33204d, #2c2238); }
+.event-option.abandon { background: #241a30; }
+@media (max-height: 520px) {
+  .event-grid button { min-height: 54px; }
+  .event-desc { margin-bottom: .45rem; line-height: 1.35; }
+}
+
+/* ---------- 装备联动：套装/诅咒/构筑提示 ---------- */
+.item-card.in-set { background: #1d2a38; }
+.item-card.set-trigger { box-shadow: 0 0 0 2px #ffd166, 0 0 18px rgba(255,209,102,.45); }
+.item-card .gear-meta { display: block; color: #ffe7a8; font-size: .78rem; }
+.item-card .synergy-hint { display: block; color: #8fe3b0; font-size: .8rem; margin-top: .15rem; }
+.gear-set-head {
+  padding: .55rem .7rem; border: 3px solid #473446; background: #241a33; line-height: 1.4;
+}
+.gear-set-head strong { display: block; color: #fff0ba; margin-bottom: .15rem; }
+.gear-set-head span { color: var(--muted); font-size: .82rem; }
